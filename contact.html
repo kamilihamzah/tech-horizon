@@ -12,8 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="styles.css?v=5">
     <link rel="stylesheet" href="techblog.css">
-    
-<link rel="stylesheet" href="contact.css">
+    <link rel="stylesheet" href="contact.css">
     <script src="contact.js" defer></script>
     <script src="script.js" defer></script>
 </head>
@@ -36,7 +35,6 @@
         <h1>Get in Touch</h1>
         <p class="blog-date">Questions, feedback, web projects, or supporting independent work.</p>
     </header>
-
 
     <section class="blog-content">
         <div class="important-card contact-info-card">
@@ -85,11 +83,10 @@
                     <button type="button" class="amount-pill inr-pill" data-amount="700">₹700</button>
                 </div>
 
-                <input type="number" id="inr-custom" class="card-input" placeholder="Or enter custom amount (INR)" min="1">
+                <input type="number" id="inr-custom" class="card-input" placeholder="Or enter custom amount (INR)" min="1" required>
 
                 <div class="qr-wrapper">
-                    <!-- Replace qr-code.png with your exact QR image filename -->
-                    <img src="qr-code.png" alt="UPI QR Code" class="upi-qr-img">
+                    <img src="googlepay_qr.png" alt="UPI QR Code" class="upi-qr-img">
                     <p class="qr-caption">Scan to pay with any UPI App</p>
                 </div>
 
@@ -99,20 +96,15 @@
                 </div>
 
                 <form action="https://api.web3forms.com/submit" method="POST" class="upi-form">
-                    <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+                    <input type="hidden" name="access_key" value="6340d92a-0901-48ea-bde5-00c7a9d54dc3">
                     <input type="hidden" name="subject" value="New Developer Support (UPI)">
                     <input type="hidden" name="amount_inr" id="form-inr-amount" value="0">
 
                     <input type="text" name="name" class="card-input" placeholder="Name (Optional)">
+                    <input type="email" id="upi-email-input" name="email" class="card-input" placeholder="Email Address" required>
+                    <input type="text" id="upi-ref-input" name="upi_reference" class="card-input" placeholder="12-digit Transaction Ref Number" inputmode="numeric" maxlength="12" required>
 
-<input type="text" id="upi-ref-input" name="upi_reference" class="card-input" placeholder="12-digit Transaction Ref Number" inputmode="numeric" maxlength="12" required>
-
-<!--button type="submit" id="upi-submit-btn" class="pay-action-btn disabled" disabled>Confirm UPI Support</button-->
-
-                    <input type="email" name="email" class="card-input" placeholder="Email Address" required>
-                    <input type="text" name="upi_reference" class="card-input" placeholder="12-digit Transaction Ref Number" required>
-
-                    <button type="submit" class="pay-action-btn active-btn">Confirm UPI Support</button>
+                    <button type="submit" id="upi-submit-btn" class="pay-action-btn disabled" disabled>Confirm UPI Support</button>
                 </form>
             </div>
         </div>
@@ -121,7 +113,7 @@
 
 <footer>
     <div class="footer-links">
-        <a href="techblog.html">Blog</a>
+        <a href="index.html">Blog</a>
         <a href="about.html">About</a>
         <a href="privacy-policy.html">Privacy Policy</a>
     </div>
