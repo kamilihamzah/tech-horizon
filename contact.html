@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Tech Horizon</title>
+    <meta name="description" content="Get in touch with Tech Horizon and Concept to Code for questions, web development inquiries, or to support the developer.">
+
+    <link rel="icon" type="image/png" href="tab-icon.png">
+    <link rel="apple-touch-icon" href="tab-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="stylesheet" href="techblog.css">
+    
+<link rel="stylesheet" href="contact.css">
+    <script src="contact.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <a href="index.html" class="logo-link"><h3>Tech<span>Horizon</span></h3></a>
+    </div>
+    <div class="nav-right">
+        <div class="theme" id="theme-track-container">
+            <button id="theme-icon-btn">☀️</button>
+        </div>
+    </div>
+</nav>
+
+<article>
+    <header class="blog-header">
+        <h2 class="blog-category">Contact</h2>
+        <h1>Get in Touch</h1>
+        <p class="blog-date">Questions, feedback, web projects, or supporting independent work.</p>
+    </header>
+
+
+    <section class="blog-content">
+        <div class="important-card contact-info-card">
+            <p><strong>Email:</strong> <a href="mailto:hamzah.kamili97@gmail.com">hamzah.kamili97@gmail.com</a></p>
+            <p class="contact-socials">
+                <strong>Socials:</strong>
+                <a href="https://www.linkedin.com/in/hamzah-kamili-44a550247" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                &middot;
+                <a href="https://www.instagram.com/design_web.hk" target="_blank" rel="noopener noreferrer">Instagram</a>
+            </p>
+        </div>
+
+        <h2 class="support-heading">Support the <span>Developer</span></h2>
+
+        <div class="support-card">
+            <!-- Payment Method Tabs -->
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab active" id="tab-paypal">PayPal<br>(Global)</button>
+                <button type="button" class="pay-tab" id="tab-upi">UPI (India<br>Only)</button>
+            </div>
+
+            <!-- PAYPAL PANEL -->
+            <div class="pay-panel" id="panel-paypal">
+                <div class="amount-display" id="usd-display">$0</div>
+
+                <div class="amount-pills">
+                    <button type="button" class="amount-pill usd-pill" data-amount="5">$5</button>
+                    <button type="button" class="amount-pill usd-pill" data-amount="15">$15</button>
+                    <button type="button" class="amount-pill usd-pill" data-amount="20">$20</button>
+                </div>
+
+                <input type="number" id="usd-custom" class="card-input" placeholder="Or enter custom amount (USD)" min="1">
+
+                <a href="#" id="paypal-pay-btn" class="pay-action-btn disabled" target="_blank" rel="noopener noreferrer">
+                    Pay with PayPal
+                </a>
+            </div>
+
+            <!-- UPI PANEL -->
+            <div class="pay-panel hidden" id="panel-upi">
+                <div class="amount-display" id="inr-display">₹0</div>
+
+                <div class="amount-pills">
+                    <button type="button" class="amount-pill inr-pill" data-amount="100">₹100</button>
+                    <button type="button" class="amount-pill inr-pill" data-amount="300">₹300</button>
+                    <button type="button" class="amount-pill inr-pill" data-amount="700">₹700</button>
+                </div>
+
+                <input type="number" id="inr-custom" class="card-input" placeholder="Or enter custom amount (INR)" min="1">
+
+                <div class="qr-wrapper">
+                    <!-- Replace qr-code.png with your exact QR image filename -->
+                    <img src="qr-code.png" alt="UPI QR Code" class="upi-qr-img">
+                    <p class="qr-caption">Scan to pay with any UPI App</p>
+                </div>
+
+                <div class="upi-copy-box">
+                    <span id="upi-id-text">hkamili97@okhdfcbank</span>
+                    <button type="button" id="copy-upi-btn" class="copy-id-btn">COPY ID</button>
+                </div>
+
+                <form action="https://api.web3forms.com/submit" method="POST" class="upi-form">
+                    <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+                    <input type="hidden" name="subject" value="New Developer Support (UPI)">
+                    <input type="hidden" name="amount_inr" id="form-inr-amount" value="0">
+
+                    <input type="text" name="name" class="card-input" placeholder="Name (Optional)">
+
+<input type="text" id="upi-ref-input" name="upi_reference" class="card-input" placeholder="12-digit Transaction Ref Number" inputmode="numeric" maxlength="12" required>
+
+<!--button type="submit" id="upi-submit-btn" class="pay-action-btn disabled" disabled>Confirm UPI Support</button-->
+
+                    <input type="email" name="email" class="card-input" placeholder="Email Address" required>
+                    <input type="text" name="upi_reference" class="card-input" placeholder="12-digit Transaction Ref Number" required>
+
+                    <button type="submit" class="pay-action-btn active-btn">Confirm UPI Support</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</article>
+
+<footer>
+    <div class="footer-links">
+        <a href="techblog.html">Blog</a>
+        <a href="about.html">About</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+    </div>
+    <p>&copy; <span id="year"></span> Tech<span>Horizon</span>. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
