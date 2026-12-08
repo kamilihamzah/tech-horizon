@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const PAYPAL_USERNAME = "talentedtechguy";
 
@@ -56,16 +55,31 @@ document.addEventListener("DOMContentLoaded", () => {
         updateUsd(usdCustom.value);
     });
 
-    // UPI INR logic
+    // UPI INR logic & required-field validation
     const inrDisplay = document.getElementById("inr-display");
     const inrCustom = document.getElementById("inr-custom");
     const inrPills = document.querySelectorAll(".inr-pill");
     const formInrAmount = document.getElementById("form-inr-amount");
+    const upiEmailInput = document.getElementById("upi-email-input");
+    const upiRefInput = document.getElementById("upi-ref-input");
+    const upiSubmitBtn = document.getElementById("upi-submit-btn");
+
+    function validateUpiForm() {
+        const amountValid = Number(formInrAmount.value) > 0;
+        const emailValid = upiEmailInput.value.trim() !== "" && upiEmailInput.checkValidity();
+        const refValid = /^\d{12}$/.test(upiRefInput.value);
+        const allValid = amountValid && emailValid && refValid;
+
+        upiSubmitBtn.disabled = !allValid;
+        upiSubmitBtn.classList.toggle("disabled", !allValid);
+        upiSubmitBtn.classList.toggle("active-btn", allValid);
+    }
 
     function updateInr(amount) {
         const val = Number(amount) || 0;
         inrDisplay.textContent = `₹${val}`;
         formInrAmount.value = val;
+        validateUpiForm();
     }
 
     inrPills.forEach(pill => {
@@ -80,6 +94,13 @@ document.addEventListener("DOMContentLoaded", () => {
     inrCustom.addEventListener("input", () => {
         inrPills.forEach(p => p.classList.remove("selected"));
         updateInr(inrCustom.value);
+    });
+
+    upiEmailInput.addEventListener("input", validateUpiForm);
+
+    upiRefInput.addEventListener("input", () => {
+        upiRefInput.value = upiRefInput.value.replace(/\D/g, "").slice(0, 12);
+        validateUpiForm();
     });
 
     // Copy UPI ID button
