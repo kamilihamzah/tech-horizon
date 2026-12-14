@@ -118,6 +118,10 @@ nav {
     opacity: 0.9;
 }
 
+#buying-mistakes li {
+  padding: 10px;
+ line-height: 20px;
+}
 @Media (max-width: 600px) {
 .welcome-section .abt { font-size: 30px}
 
