@@ -21,9 +21,29 @@ if (pillTrack) {
     });
 }
 
+// --- READ MORE / SHOW LESS (collapsible old posts) ---
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.read-more-btn');
+    if (!btn) return;
+
+    const post = btn.closest('.old-post');
+    if (!post) return;
+
+    const isOpen = post.classList.toggle('is-expanded');
+    btn.textContent = isOpen ? 'Show less' : 'Continue to read';
+    btn.setAttribute('aria-expanded', isOpen);
+
+    // Keep the heading in view when collapsing a long post
+    if (!isOpen) {
+        post.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+});
+
 // --- PHASE 1: FIELD TOGGLING & VALIDATION ---
 function togglePhase1Fields() {
-    const projectType = document.querySelector('input[name="projectType"]:checked').value;
+    const checked = document.querySelector('input[name="projectType"]:checked');
+    if (!checked) return;
+    const projectType = checked.value;
     const reviewBox = document.getElementById('fields-review');
     const scratchBox = document.getElementById('fields-scratch');
     
