@@ -8,18 +8,70 @@ window.DISCOUNT_CONFIG = {
     Rsb:     { code: "RSB", usd_percent: 95, inr_percent: 95 }
 };
 
-// --- THEME TOGGLE ---
-const pillTrack = document.getElementById('theme-track-container'); 
+// --- THEME TOGGLE (remembers your choice) ---
+const pillTrack = document.getElementById('theme-track-container');
 const pillIcon = document.getElementById('theme-icon-btn');
+
+try {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        if (pillIcon) pillIcon.innerText = '🌙';
+    }
+} catch (e) {}
 
 if (pillTrack) {
     pillTrack.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');
         const isDark = document.body.classList.contains('dark-mode');
-        pillIcon.innerText = isDark ? '🌙' : '☀️';
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        if (pillIcon) pillIcon.innerText = isDark ? '🌙' : '☀️';
+        try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
     });
 }
+
+// --- READ MORE / SHOW LESS (collapsible posts) ---
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.read-more-btn');
+    if (!btn) return;
+
+    const post = btn.closest('.old-post');
+    if (!post) return;
+
+    const isOpen = post.classList.toggle('is-expanded');
+    btn.textContent = isOpen ? 'Show less' : 'Continue to read';
+    btn.setAttribute('aria-expanded', isOpen);
+
+    // Keep the heading in view when collapsing a long post
+    if (!isOpen) {
+        post.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+});
+
+// --- SCROLL REVEAL + FOOTER YEAR ---
+document.addEventListener('DOMContentLoaded', () => {
+    const items = document.querySelectorAll('.animate-on-scroll');
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        items.forEach(el => observer.observe(el));
+    } else {
+        items.forEach(el => el.classList.add('is-visible'));
+    }
+
+    const year = document.getElementById('year');
+    if (year) year.textContent = new Date().getFullYear();
+});
+
+
 
 // --- READ MORE / SHOW LESS (collapsible old posts) ---
 document.addEventListener('click', (e) => {
