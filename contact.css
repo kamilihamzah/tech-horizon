@@ -5,6 +5,8 @@
 
 .contact-info-card p:last-child {
     margin-bottom: 0;
+    text-decoration: none;
+    color: var(--primary);
 }
 
 .contact-socials a {
