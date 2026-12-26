@@ -9,6 +9,16 @@ html, body {
     padding: 0;
 }
 
+body {
+    font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button {
+    font-family: inherit;
+}
 /* LIGHT MODE */
 :root {
     --bg: #f8fafc;
