@@ -59,3 +59,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
 });
+
+// --- SHARE BUTTON ---
+document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.share-btn');
+    if (!btn) return;
+
+    const article = btn.closest('article');
+    const id = article && article.id;
+    const url = location.origin + location.pathname + (id ? '#' + id : '');
+    const title = btn.dataset.title || document.title;
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: title, text: title, url: url });
+        } catch (err) {}
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(url);
+        btn.classList.add('copied');
+        setTimeout(() => btn.classList.remove('copied'), 1800);
+    } catch (err) {
+        window.prompt('Copy this link:', url);
+    }
+});
