@@ -91,6 +91,16 @@ h2  { margin: 10px; }
     margin-bottom: 15px;
 }
 
+.share-row {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.share-row .share-btn {
+    margin-top: 0;
+}
+
 /* --- CALLOUT BOX --- */
 .blog-takeaway {
     background: rgba(95, 133, 219, 0.1);
