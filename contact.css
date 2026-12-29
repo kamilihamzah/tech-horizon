@@ -176,3 +176,105 @@
     cursor: pointer;
     white-space: nowrap;
 }
+
+/* ===== ADD THESE TO THE VERY END OF contact.css ===== */
+
+/* Contact card links stay plain (beats the dotted article-link style) */
+.blog-content .contact-info-card p a {
+    text-decoration: none;
+    color: var(--primary);
+}
+
+/* --- Forms inside the support card --- */
+.card-input--tight {
+    margin-bottom: 8px;
+}
+
+/* Quick email buttons: @  @gmail.com  .com */
+.quick-email-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.quick-email-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .quick-email-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+}
+
+/* Short message under the email box */
+.field-hint {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    text-align: left;
+    color: #ef4444;
+}
+
+.field-hint:empty {
+    display: none;
+}
+
+/* Message under the contact number */
+.phone-msg {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    text-align: left;
+}
+
+.phone-msg--hint { color: #94a3b8; }
+.phone-msg--ok   { color: #16a34a; font-weight: 600; }
+.phone-msg--warn { color: #ef4444; }
+
+.dark-mode .phone-msg--ok { color: #4ade80; }
+
+/* WhatsApp checkbox */
+.whatsapp-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    text-align: left;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.whatsapp-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.whatsapp-check input:disabled {
+    cursor: not-allowed;
+}
+
+.whatsapp-check:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Pay buttons are now real <button> elements */
+.pay-action-btn {
+    font-family: inherit;
+}
+
+.pay-action-btn:disabled {
+    cursor: not-allowed;
+}
