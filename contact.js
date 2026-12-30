@@ -263,29 +263,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const ppName = $("pp-name");
     const ppEmail = $("pp-email");
     const ppEmailHint = $("pp-email-hint");
-    const ppPhone = makePhoneField(paypalForm, $("pp-phone"), $("pp-phone-msg"), $("pp-whatsapp"), () => {
-        hidePaypalSuccess();
+    const ppPhoneInput = $("pp-phone");
+    const ppPhone = makePhoneField(paypalForm, ppPhoneInput, $("pp-phone-msg"), $("pp-whatsapp"), () => {
         validatePaypalForm();
     });
-    const paypalSuccess = $("paypal-success");
-    const paypalSuccessText = $("paypal-success-text");
-    const paypalReopen = $("paypal-reopen");
-
-    function hidePaypalSuccess() {
-        if (paypalSuccess) paypalSuccess.classList.add("hidden");
-    }
-
-    function showPaypalSuccess(sent, url) {
-        if (!paypalSuccess) return;
-        if (paypalSuccessText) {
-            paypalSuccessText.textContent = sent
-                ? "Your details were sent. PayPal should have opened in a new tab."
-                : "PayPal should have opened in a new tab. We could not send your details this time, but your payment is not affected.";
-        }
-        if (paypalReopen) paypalReopen.href = url;
-        paypalSuccess.classList.remove("hidden");
-    }
-
     // Old markup used a plain link; new markup uses a submit button inside a form.
     const legacyPaypal = paypalBtn && paypalBtn.tagName === "A";
     let usdAmount = 0;
@@ -305,7 +286,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const val = Math.max(0, Number(amount) || 0);
         usdAmount = val;
         usdDisplay.textContent = `$${val}`;
-        hidePaypalSuccess();
 
         if (legacyPaypal) {
             if (val > 0) {
@@ -348,29 +328,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (paypalForm && !legacyPaypal) {
         ensureHidden(paypalForm, "from_name", SENDER_NAME);
 
-        if (ppName) ppName.addEventListener("input", () => {
-            hidePaypalSuccess();
-            validatePaypalForm();
-        });
+        if (ppName) ppName.addEventListener("input", validatePaypalForm);
         if (ppEmail) {
             ppEmail.addEventListener("input", () => {
-                hidePaypalSuccess();
                 updateEmailHint(ppEmail, ppEmailHint, false);
                 validatePaypalForm();
             });
             ppEmail.addEventListener("blur", () => updateEmailHint(ppEmail, ppEmailHint, true));
         }
 
-        paypalForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (paypalBtn.disabled) return;
-
-            const payUrl = `https://paypal.me/${PAYPAL_USERNAME}/${usdAmount}USD`;
+        // Used only if the browser blocks the PayPal tab: send the details quietly,
+        // then open PayPal in this tab.
+        async function sendThenOpenPaypal(payUrl) {
             const originalText = paypalBtn.textContent;
-
-            // Open the tab right away so the browser doesn't block it as a popup.
-            const popup = window.open("", "_blank");
-
             paypalBtn.disabled = true;
             paypalBtn.textContent = "Opening PayPal...";
 
@@ -385,11 +355,8 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             Object.assign(payload, ppPhone.details());
 
-            // Send the details, but never keep the visitor waiting more than 3 seconds,
-            // and open PayPal even if the message could not be sent.
-            let sent = false;
             try {
-                const response = await Promise.race([
+                await Promise.race([
                     fetch(FORM_ENDPOINT, {
                         method: "POST",
                         headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -397,22 +364,48 @@ document.addEventListener("DOMContentLoaded", () => {
                     }),
                     new Promise(resolve => setTimeout(resolve, 3000))
                 ]);
-                sent = !!(response && response.ok);
             } catch (err) {}
 
-            if (popup) {
-                try { popup.opener = null; } catch (err) {}
-                popup.location.href = payUrl;
-            } else {
-                window.location.href = payUrl;
-            }
-
-            showPaypalSuccess(sent, payUrl);
+            window.location.href = payUrl;
 
             setTimeout(() => {
                 paypalBtn.textContent = originalText;
                 validatePaypalForm();
             }, 1500);
+        }
+
+        // Original method: the form posts to Web3Forms in this tab (you see the
+        // "thank you" page), while PayPal opens in a new tab.
+        paypalForm.addEventListener("submit", (e) => {
+            if (paypalBtn.disabled) {
+                e.preventDefault();
+                return;
+            }
+
+            const payUrl = `https://paypal.me/${PAYPAL_USERNAME}/${usdAmount}USD`;
+            const popup = window.open(payUrl, "_blank");
+
+            if (!popup) {
+                e.preventDefault();
+                sendThenOpenPaypal(payUrl);
+                return;
+            }
+            try { popup.opener = null; } catch (err) {}
+
+            ppPhone.refresh();
+            // Leave the number and country out of the email when no number was entered.
+            if (ppPhoneInput && !ppPhoneInput.value.trim()) {
+                ppPhoneInput.disabled = true;
+                ensureHidden(paypalForm, "country").disabled = true;
+            }
+        });
+
+        // If the visitor comes back with the Back button, switch the fields on again.
+        window.addEventListener("pageshow", () => {
+            if (ppPhoneInput) ppPhoneInput.disabled = false;
+            const countryField = paypalForm.querySelector('input[name="country"]');
+            if (countryField) countryField.disabled = false;
+            ppPhone.refresh();
         });
     }
 
