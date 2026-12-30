@@ -101,152 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
         panelPaypal.classList.add("hidden");
     });
 
-    // ---------- PayPal (USD) ----------
-    const usdDisplay = $("usd-display");
-    const usdCustom = $("usd-custom");
-    const usdPills = document.querySelectorAll(".usd-pill");
-    const paypalBtn = $("paypal-pay-btn");
-    const paypalForm = $("paypal-form");
-    const ppName = $("pp-name");
-    const ppEmail = $("pp-email");
-    const ppEmailHint = $("pp-email-hint");
-
-    // Old markup used a plain link; new markup uses a submit button inside a form.
-    const legacyPaypal = paypalBtn && paypalBtn.tagName === "A";
-    let usdAmount = 0;
-
-    function validatePaypalForm() {
-        if (!paypalBtn || legacyPaypal || !paypalForm) return;
-        const nameOk = ppName && ppName.value.trim().length >= 2;
-        const emailOk = ppEmail && isEmailOk(ppEmail.value);
-        const allValid = usdAmount > 0 && nameOk && emailOk;
-
-        paypalBtn.disabled = !allValid;
-        paypalBtn.classList.toggle("disabled", !allValid);
-        paypalBtn.classList.toggle("active-btn", allValid);
-    }
-
-    function updateUsd(amount) {
-        const val = Math.max(0, Number(amount) || 0);
-        usdAmount = val;
-        usdDisplay.textContent = `$${val}`;
-
-        if (legacyPaypal) {
-            if (val > 0) {
-                paypalBtn.href = `https://paypal.me/${PAYPAL_USERNAME}/${val}USD`;
-                paypalBtn.classList.remove("disabled");
-                paypalBtn.classList.add("active-btn");
-            } else {
-                paypalBtn.href = "#";
-                paypalBtn.classList.add("disabled");
-                paypalBtn.classList.remove("active-btn");
-            }
-            return;
-        }
-
-        if (paypalForm) {
-            ensureHidden(paypalForm, "amount_usd", String(val));
-            ensureHidden(
-                paypalForm,
-                "subject",
-                val > 0 ? `New Developer Support (PayPal started) $${val}` : "New Developer Support (PayPal started)"
-            );
-        }
-        validatePaypalForm();
-    }
-
-    usdPills.forEach(pill => {
-        pill.addEventListener("click", () => {
-            usdPills.forEach(p => p.classList.remove("selected"));
-            pill.classList.add("selected");
-            usdCustom.value = pill.dataset.amount;
-            updateUsd(pill.dataset.amount);
-        });
-    });
-
-    usdCustom.addEventListener("input", () => {
-        usdPills.forEach(p => p.classList.remove("selected"));
-        updateUsd(usdCustom.value);
-    });
-
-    if (paypalForm && !legacyPaypal) {
-        ensureHidden(paypalForm, "from_name", SENDER_NAME);
-
-        if (ppName) ppName.addEventListener("input", validatePaypalForm);
-        if (ppEmail) {
-            ppEmail.addEventListener("input", () => {
-                updateEmailHint(ppEmail, ppEmailHint, false);
-                validatePaypalForm();
-            });
-            ppEmail.addEventListener("blur", () => updateEmailHint(ppEmail, ppEmailHint, true));
-        }
-
-        paypalForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (paypalBtn.disabled) return;
-
-            const payUrl = `https://paypal.me/${PAYPAL_USERNAME}/${usdAmount}USD`;
-            const originalText = paypalBtn.textContent;
-
-            // Open the tab right away so the browser doesn't block it as a popup.
-            const popup = window.open("", "_blank");
-
-            paypalBtn.disabled = true;
-            paypalBtn.textContent = "Opening PayPal...";
-
-            const payload = {
-                access_key: ensureHidden(paypalForm, "access_key").value ||
-                    (document.querySelector('input[name="access_key"]') || {}).value,
-                subject: ensureHidden(paypalForm, "subject").value,
-                from_name: SENDER_NAME,
-                name: ppName.value.trim(),
-                email: ppEmail.value.trim(),
-                amount_usd: String(usdAmount)
-            };
-
-            // Send the details, but never keep the visitor waiting more than 3 seconds,
-            // and open PayPal even if the message could not be sent.
-            try {
-                await Promise.race([
-                    fetch(FORM_ENDPOINT, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                        body: JSON.stringify(payload)
-                    }),
-                    new Promise(resolve => setTimeout(resolve, 3000))
-                ]);
-            } catch (err) {}
-
-            if (popup) {
-                try { popup.opener = null; } catch (err) {}
-                popup.location.href = payUrl;
-            } else {
-                window.location.href = payUrl;
-            }
-
-            setTimeout(() => {
-                paypalBtn.textContent = originalText;
-                validatePaypalForm();
-            }, 1500);
-        });
-    }
-
-    // ---------- UPI (INR) ----------
-    const inrDisplay = $("inr-display");
-    const inrCustom = $("inr-custom");
-    const inrPills = document.querySelectorAll(".inr-pill");
-    const formInrAmount = $("form-inr-amount");
-    const upiEmailInput = $("upi-email-input");
-    const upiEmailHint = $("upi-email-hint");
-    const upiRefInput = $("upi-ref-input");
-    const upiSubmitBtn = $("upi-submit-btn");
-    const upiForm = document.querySelector(".upi-form");
-
-    // Optional contact number + WhatsApp checkbox
-    const phoneInput = $("upi-phone");
-    const phoneMsg = $("upi-phone-msg");
-    const whatsappBox = $("upi-whatsapp");
-
     // Country calling codes (used only to show the country name under the number box).
     const CALLING_CODES = {
         "1": "United States / Canada", "7": "Russia / Kazakhstan",
@@ -344,28 +198,241 @@ document.addEventListener("DOMContentLoaded", () => {
         return { hasValue: true, valid: true, country, tone: "ok", message: `${country} ✓` };
     }
 
-    function phoneIsAcceptable() {
-        if (!phoneInput) return true;
-        const info = describePhone(phoneInput.value);
-        return !info.hasValue || info.valid;
+    // One optional number field (with country message and WhatsApp box) for a form.
+    function makePhoneField(form, input, msg, box, onChange) {
+        if (!input || !form) {
+            return { refresh() {}, isAcceptable() { return true; }, details() { return {}; } };
+        }
+
+        function refresh() {
+            const info = describePhone(input.value);
+            const usable = info.hasValue && info.valid;
+
+            if (msg) {
+                msg.textContent = info.message;
+                msg.className = `phone-msg phone-msg--${info.tone}`;
+            }
+            if (box) {
+                box.disabled = !usable;
+                if (!usable) box.checked = false;
+            }
+            ensureHidden(form, "country", usable ? info.country : "");
+            ensureHidden(form, "whatsapp_ok", box && box.checked ? "Yes" : "No");
+            return info;
+        }
+
+        input.addEventListener("input", () => {
+            // Allow only digits, spaces, dashes, brackets, and a + at the very start.
+            let v = input.value.replace(/[^\d+\s\-()]/g, "");
+            v = v.replace(/(?!^)\+/g, "");
+            input.value = v.slice(0, 22);
+            refresh();
+            if (onChange) onChange();
+        });
+
+        if (box) {
+            box.addEventListener("change", () => {
+                refresh();
+                if (onChange) onChange();
+            });
+        }
+
+        return {
+            refresh,
+            isAcceptable() {
+                const info = describePhone(input.value);
+                return !info.hasValue || info.valid;
+            },
+            details() {
+                const info = describePhone(input.value);
+                const usable = info.hasValue && info.valid;
+                const whatsapp = box && box.checked ? "Yes" : "No";
+                return usable
+                    ? { contact_number: input.value.trim(), country: info.country, whatsapp_ok: whatsapp }
+                    : { whatsapp_ok: "No" };
+            }
+        };
     }
 
-    function updatePhoneUi() {
-        if (!phoneInput || !upiForm) return;
-        const info = describePhone(phoneInput.value);
-        const usable = info.hasValue && info.valid;
+    // ---------- PayPal (USD) ----------
+    const usdDisplay = $("usd-display");
+    const usdCustom = $("usd-custom");
+    const usdPills = document.querySelectorAll(".usd-pill");
+    const paypalBtn = $("paypal-pay-btn");
+    const paypalForm = $("paypal-form");
+    const ppName = $("pp-name");
+    const ppEmail = $("pp-email");
+    const ppEmailHint = $("pp-email-hint");
+    const ppPhone = makePhoneField(paypalForm, $("pp-phone"), $("pp-phone-msg"), $("pp-whatsapp"), () => {
+        hidePaypalSuccess();
+        validatePaypalForm();
+    });
+    const paypalSuccess = $("paypal-success");
+    const paypalSuccessText = $("paypal-success-text");
+    const paypalReopen = $("paypal-reopen");
 
-        if (phoneMsg) {
-            phoneMsg.textContent = info.message;
-            phoneMsg.className = `phone-msg phone-msg--${info.tone}`;
-        }
-        if (whatsappBox) {
-            whatsappBox.disabled = !usable;
-            if (!usable) whatsappBox.checked = false;
-        }
-        ensureHidden(upiForm, "country", usable ? info.country : "");
-        ensureHidden(upiForm, "whatsapp_ok", whatsappBox && whatsappBox.checked ? "Yes" : "No");
+    function hidePaypalSuccess() {
+        if (paypalSuccess) paypalSuccess.classList.add("hidden");
     }
+
+    function showPaypalSuccess(sent, url) {
+        if (!paypalSuccess) return;
+        if (paypalSuccessText) {
+            paypalSuccessText.textContent = sent
+                ? "Your details were sent. PayPal should have opened in a new tab."
+                : "PayPal should have opened in a new tab. We could not send your details this time, but your payment is not affected.";
+        }
+        if (paypalReopen) paypalReopen.href = url;
+        paypalSuccess.classList.remove("hidden");
+    }
+
+    // Old markup used a plain link; new markup uses a submit button inside a form.
+    const legacyPaypal = paypalBtn && paypalBtn.tagName === "A";
+    let usdAmount = 0;
+
+    function validatePaypalForm() {
+        if (!paypalBtn || legacyPaypal || !paypalForm) return;
+        const nameOk = ppName && ppName.value.trim().length >= 2;
+        const emailOk = ppEmail && isEmailOk(ppEmail.value);
+        const allValid = usdAmount > 0 && nameOk && emailOk && ppPhone.isAcceptable();
+
+        paypalBtn.disabled = !allValid;
+        paypalBtn.classList.toggle("disabled", !allValid);
+        paypalBtn.classList.toggle("active-btn", allValid);
+    }
+
+    function updateUsd(amount) {
+        const val = Math.max(0, Number(amount) || 0);
+        usdAmount = val;
+        usdDisplay.textContent = `$${val}`;
+        hidePaypalSuccess();
+
+        if (legacyPaypal) {
+            if (val > 0) {
+                paypalBtn.href = `https://paypal.me/${PAYPAL_USERNAME}/${val}USD`;
+                paypalBtn.classList.remove("disabled");
+                paypalBtn.classList.add("active-btn");
+            } else {
+                paypalBtn.href = "#";
+                paypalBtn.classList.add("disabled");
+                paypalBtn.classList.remove("active-btn");
+            }
+            return;
+        }
+
+        if (paypalForm) {
+            ensureHidden(paypalForm, "amount_usd", String(val));
+            ensureHidden(
+                paypalForm,
+                "subject",
+                val > 0 ? `New Developer Support (PayPal started) $${val}` : "New Developer Support (PayPal started)"
+            );
+        }
+        validatePaypalForm();
+    }
+
+    usdPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+            usdPills.forEach(p => p.classList.remove("selected"));
+            pill.classList.add("selected");
+            usdCustom.value = pill.dataset.amount;
+            updateUsd(pill.dataset.amount);
+        });
+    });
+
+    usdCustom.addEventListener("input", () => {
+        usdPills.forEach(p => p.classList.remove("selected"));
+        updateUsd(usdCustom.value);
+    });
+
+    if (paypalForm && !legacyPaypal) {
+        ensureHidden(paypalForm, "from_name", SENDER_NAME);
+
+        if (ppName) ppName.addEventListener("input", () => {
+            hidePaypalSuccess();
+            validatePaypalForm();
+        });
+        if (ppEmail) {
+            ppEmail.addEventListener("input", () => {
+                hidePaypalSuccess();
+                updateEmailHint(ppEmail, ppEmailHint, false);
+                validatePaypalForm();
+            });
+            ppEmail.addEventListener("blur", () => updateEmailHint(ppEmail, ppEmailHint, true));
+        }
+
+        paypalForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (paypalBtn.disabled) return;
+
+            const payUrl = `https://paypal.me/${PAYPAL_USERNAME}/${usdAmount}USD`;
+            const originalText = paypalBtn.textContent;
+
+            // Open the tab right away so the browser doesn't block it as a popup.
+            const popup = window.open("", "_blank");
+
+            paypalBtn.disabled = true;
+            paypalBtn.textContent = "Opening PayPal...";
+
+            const payload = {
+                access_key: ensureHidden(paypalForm, "access_key").value ||
+                    (document.querySelector('input[name="access_key"]') || {}).value,
+                subject: ensureHidden(paypalForm, "subject").value,
+                from_name: SENDER_NAME,
+                name: ppName.value.trim(),
+                email: ppEmail.value.trim(),
+                amount_usd: String(usdAmount)
+            };
+            Object.assign(payload, ppPhone.details());
+
+            // Send the details, but never keep the visitor waiting more than 3 seconds,
+            // and open PayPal even if the message could not be sent.
+            let sent = false;
+            try {
+                const response = await Promise.race([
+                    fetch(FORM_ENDPOINT, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify(payload)
+                    }),
+                    new Promise(resolve => setTimeout(resolve, 3000))
+                ]);
+                sent = !!(response && response.ok);
+            } catch (err) {}
+
+            if (popup) {
+                try { popup.opener = null; } catch (err) {}
+                popup.location.href = payUrl;
+            } else {
+                window.location.href = payUrl;
+            }
+
+            showPaypalSuccess(sent, payUrl);
+
+            setTimeout(() => {
+                paypalBtn.textContent = originalText;
+                validatePaypalForm();
+            }, 1500);
+        });
+    }
+
+    // ---------- UPI (INR) ----------
+    const inrDisplay = $("inr-display");
+    const inrCustom = $("inr-custom");
+    const inrPills = document.querySelectorAll(".inr-pill");
+    const formInrAmount = $("form-inr-amount");
+    const upiEmailInput = $("upi-email-input");
+    const upiEmailHint = $("upi-email-hint");
+    const upiRefInput = $("upi-ref-input");
+    const upiSubmitBtn = $("upi-submit-btn");
+    const upiForm = document.querySelector(".upi-form");
+
+    // Optional contact number + WhatsApp checkbox
+    const phoneInput = $("upi-phone");
+    const phoneMsg = $("upi-phone-msg");
+    const whatsappBox = $("upi-whatsapp");
+    const upiPhone = makePhoneField(upiForm, phoneInput, phoneMsg, whatsappBox, validateUpiForm);
+
 
     function updateUpiSubject() {
         if (!upiForm) return;
@@ -381,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const amountValid = Number(formInrAmount.value) > 0;
         const emailValid = isEmailOk(upiEmailInput.value);
         const refValid = /^\d{12}$/.test(upiRefInput.value);
-        const phoneValid = phoneIsAcceptable();
+        const phoneValid = upiPhone.isAcceptable();
         const allValid = amountValid && emailValid && refValid && phoneValid;
 
         upiSubmitBtn.disabled = !allValid;
@@ -422,26 +489,11 @@ document.addEventListener("DOMContentLoaded", () => {
         validateUpiForm();
     });
 
-    if (phoneInput) {
-        phoneInput.addEventListener("input", () => {
-            // Allow only digits, spaces, dashes, brackets, and a + at the very start.
-            let v = phoneInput.value.replace(/[^\d+\s\-()]/g, "");
-            v = v.replace(/(?!^)\+/g, "");
-            phoneInput.value = v.slice(0, 22);
-            updatePhoneUi();
-            validateUpiForm();
-        });
-    }
-
-    if (whatsappBox) {
-        whatsappBox.addEventListener("change", updatePhoneUi);
-    }
-
     if (upiForm) {
         ensureHidden(upiForm, "from_name", SENDER_NAME);
 
         upiForm.addEventListener("submit", () => {
-            updatePhoneUi();
+            upiPhone.refresh();
             updateUpiSubject();
             // Leave the number and country out of the email when no number was entered.
             if (phoneInput && !phoneInput.value.trim()) {
@@ -455,7 +507,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (phoneInput) phoneInput.disabled = false;
             const countryField = upiForm.querySelector('input[name="country"]');
             if (countryField) countryField.disabled = false;
-            updatePhoneUi();
+            upiPhone.refresh();
         });
     }
 
@@ -473,7 +525,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ---------- Initial state ----------
-    updatePhoneUi();
+    upiPhone.refresh();
+    ppPhone.refresh();
     updateUpiSubject();
     updateUsd(0);
     validateUpiForm();
