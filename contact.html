@@ -7,15 +7,6 @@
     <meta name="description" content="Get in touch with Tech Horizon and Concept to Code for questions, web development inquiries, or to support the developer.">
 
     <link rel="icon" type="image/png" href="tab-icon.png">
-    <link rel="apple-touch-icon" href="tab-icon.png"><!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact | Tech Horizon</title>
-    <meta name="description" content="Get in touch with Tech Horizon and Concept to Code for questions, web development inquiries, or to support the developer.">
-
-    <link rel="icon" type="image/png" href="tab-icon.png">
     <link rel="apple-touch-icon" href="tab-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -93,8 +84,22 @@
                     </div>
                     <div class="field-hint" id="pp-email-hint"></div>
 
+                    <input type="text" id="pp-phone" name="contact_number" class="card-input card-input--tight" placeholder="Contact number (Optional)" inputmode="tel" autocomplete="tel" maxlength="22">
+                    <div class="phone-msg phone-msg--hint" id="pp-phone-msg">Optional. Start with your country code, e.g. +91 or +1.</div>
+
+                    <label class="whatsapp-check">
+                        <input type="checkbox" id="pp-whatsapp" disabled>
+                        <span>Can contact on WhatsApp</span>
+                    </label>
+
                     <button type="submit" id="paypal-pay-btn" class="pay-action-btn disabled" disabled>Pay with PayPal</button>
                 </form>
+
+                <div class="form-success hidden" id="paypal-success" role="status">
+                    <strong>Thanks for submitting!</strong>
+                    <div id="paypal-success-text"></div>
+                    <a id="paypal-reopen" href="#" target="_blank" rel="noopener noreferrer">Open PayPal again</a>
+                </div>
             </div>
 
             <!-- UPI PANEL -->
@@ -118,7 +123,7 @@
                     <span id="upi-id-text">hkamili97@okhdfcbank</span>
                     <button type="button" id="copy-upi-btn" class="copy-id-btn">COPY ID</button>
                 </div>
-<h1>  Understanding 20px auto wind and CSS outperform bloated frameworks 2
+
                 <form action="https://api.web3forms.com/submit" method="POST" class="upi-form">
                     <input type="hidden" name="access_key" value="6340d92a-0901-48ea-bde5-00c7a9d54dc3">
                     <input type="hidden" name="subject" value="New Developer Support (UPI)">
